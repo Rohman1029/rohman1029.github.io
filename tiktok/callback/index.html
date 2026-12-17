@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet"><link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚀</text></svg>"><meta name="robots" content="noindex"><title>Login TikTok — Romansya Content Scheduler</title><link rel="stylesheet" href="/style.css"></head><body>
+<nav><div class="wrap"><a href="/" class="logo"><i>R</i>Romansya</a><div class="links"><a href="/#layanan">Layanan</a><a href="/#cara">Cara Kerja</a><a href="/#app">Content Scheduler</a><a href="/privacy.html">Privacy</a></div><a href="/#kontak" class="btn btn-g">Kontak</a></div></nav>
+<main class="wrap"><div class="box" id="box"><div class="ic" style="margin:0 auto 18px">🔐</div><h2 id="t">Memproses...</h2><p id="m" style="color:var(--mute)"></p><div class="codebox" id="c" hidden></div><button class="btn btn-p" id="b" hidden style="border:0;cursor:pointer">Salin URL lengkap</button></div></main>
+<script>
+const q=new URLSearchParams(location.search),code=q.get('code'),err=q.get('error');
+const t=document.getElementById('t'),m=document.getElementById('m'),c=document.getElementById('c'),b=document.getElementById('b');
+if(code){t.textContent='✅ Login TikTok berhasil';m.textContent='Salin URL di bawah lalu tempel ke terminal Claude. Jangan bagikan ke orang lain.';c.textContent=location.href;c.hidden=false;b.hidden=false;
+b.onclick=()=>navigator.clipboard.writeText(location.href).then(()=>b.textContent='Tersalin ✓');}
+else if(err){t.textContent='❌ Login dibatalkan';m.textContent=(q.get('error_description')||err);}
+else{t.textContent='Halaman callback TikTok';m.textContent='Halaman ini dipakai untuk menerima kode login dari TikTok.';}
+</script>
+<footer><div class="wrap"><span>© 2026 Romansya Group. All rights reserved.</span><span><a href="/terms.html">Terms of Service</a> &nbsp;·&nbsp; <a href="/privacy.html">Privacy Policy</a></span></div></footer></body></html>
