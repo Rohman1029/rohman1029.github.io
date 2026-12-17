@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<meta name="robots" content="noindex">
+<title>Romansya Content Scheduler</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+.app{max-width:760px;margin:0 auto;padding:50px 24px 90px}
+.app h1{font-size:clamp(1.8rem,4vw,2.4rem);text-align:left;margin:0 0 6px}
+.sub{color:var(--mute);margin-bottom:30px}
+.panel{border:1px solid var(--line);border-radius:20px;background:var(--card);padding:26px;margin-bottom:20px}
+.panel h3{font-size:1.05rem;margin-bottom:14px}
+.acct{display:flex;align-items:center;gap:14px}
+.acct img{width:48px;height:48px;border-radius:50%;background:#222}
+.acct .n{font-weight:700}
+.acct .o{color:var(--mute);font-size:.85rem}
+.acct button{margin-left:auto}
+button.btn{border:0;cursor:pointer;font-family:inherit}
+button.btn-g{background:transparent}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
+label.f{display:block;font-weight:600;font-size:.92rem;margin:18px 0 8px}
+input[type=file],textarea,select{width:100%;font:inherit;color:var(--text);background:#0b0b12;border:1px solid var(--line);border-radius:12px;padding:12px}
+textarea{min-height:90px;resize:vertical}
+video{width:100%;max-height:420px;border-radius:14px;background:#000;margin-top:14px}
+.tabs{display:flex;gap:8px;margin-bottom:6px}
+.tabs button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0b0b12;color:var(--mute);font:inherit;font-weight:700;cursor:pointer}
+.tabs button.on{color:#fff;border-color:transparent;background:var(--grad)}
+.row{display:flex;gap:22px;flex-wrap:wrap}
+.chk{display:flex;align-items:center;gap:8px;color:#c9cce0}
+.chk input{width:18px;height:18px;accent-color:#ff2d6f}
+.hint{color:var(--mute);font-size:.85rem;margin-top:6px}
+.warn{color:#ffb4c8;font-size:.88rem;margin-top:8px}
+.switch{display:flex;justify-content:space-between;align-items:center}
+.consent{color:var(--mute);font-size:.88rem;margin:20px 0 14px}
+.consent a{color:var(--b)}
+.log{font-family:ui-monospace,monospace;font-size:.88rem;background:#0b0b12;border:1px solid var(--line);border-radius:12px;padding:14px;white-space:pre-wrap;color:#c9cce0}
+.bar{height:8px;border-radius:99px;background:#1c1c2c;overflow:hidden;margin:12px 0}
+.bar i{display:block;height:100%;width:0;background:var(--grad);transition:width .3s}
+.center{text-align:center}
+</style></head><body>
+<nav><div class="wrap"><a href="/" class="logo"><i>R</i>Romansya</a><div class="links"><a href="/#app">About</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></div><span></span></div></nav>
+
+<main class="app">
+<h1>Romansya <span class="g">Content Scheduler</span></h1>
+<p class="sub">Upload and publish Romansya Group's own original videos to our TikTok account.</p>
+
+<!-- Logged out -->
+<section class="panel center" id="loginPanel" hidden>
+  <h3>Connect your TikTok account</h3>
+  <p class="hint" style="margin-bottom:20px">You will be asked to authorize Romansya Content Scheduler on TikTok.</p>
+  <button class="btn btn-p" id="loginBtn">Continue with TikTok</button>
+  <p class="warn" id="loginErr"></p>
+</section>
+
+<!-- Logged in -->
+<div id="appPanel" hidden>
+  <section class="panel">
+    <div class="acct">
+      <img id="avatar" alt="">
+      <div><div class="n" id="dispName">…</div><div class="o">Connected TikTok account</div></div>
+      <button class="btn btn-g" id="logoutBtn">Disconnect</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h3>1. Choose a video</h3>
+    <input type="file" id="file" accept="video/mp4,video/quicktime,video/webm">
+    <video id="preview" controls playsinline hidden></video>
+    <p class="hint" id="fileInfo"></p>
+  </section>
+
+  <section class="panel">
+    <h3>2. How do you want to share it?</h3>
+    <div class="tabs"><button id="tabDirect" class="on">Post directly</button><button id="tabDraft">Send to TikTok as draft</button></div>
+
+    <!-- Direct Post (video.publish) -->
+    <div id="directBox">
+      <p class="hint" id="creatorLine">Loading creator info…</p>
+      <p class="warn" id="creatorErr"></p>
+
+      <label class="f" for="title">Caption</label>
+      <textarea id="title" maxlength="2200" placeholder="Write a caption… #hashtags"></textarea>
+
+      <label class="f" for="privacy">Who can view this video</label>
+      <select id="privacy"><option value="" selected disabled>Select privacy</option></select>
+
+      <label class="f">Allow users to</label>
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="allowComment"> Comment</label>
+        <label class="chk"><input type="checkbox" id="allowDuet"> Duet</label>
+        <label class="chk"><input type="checkbox" id="allowStitch"> Stitch</label>
+      </div>
+      <p class="hint" id="interactHint"></p>
+
+      <label class="f switch">Disclose video content <input type="checkbox" id="commercial"></label>
+      <p class="hint">Turn on to disclose that this video promotes goods or services in exchange for something of value.</p>
+      <div id="commercialBox" hidden style="margin-top:12px">
+        <label class="chk"><input type="checkbox" id="yourBrand"> Your brand</label>
+        <p class="hint" style="margin:2px 0 10px 26px">You are promoting yourself or your own business. This video will be labeled as "Promotional content".</p>
+        <label class="chk"><input type="checkbox" id="brandedContent"> Branded content</label>
+        <p class="hint" style="margin:2px 0 0 26px">You are promoting another brand or a third party. This video will be labeled as "Paid partnership".</p>
+        <p class="warn" id="commercialHint"></p>
+      </div>
+
+      <p class="consent" id="consent"></p>
+      <button class="btn btn-p" id="postBtn" disabled>Post to TikTok</button>
+    </div>
+
+    <!-- Upload as draft (video.upload) -->
+    <div id="draftBox" hidden>
+      <p class="hint" style="margin:14px 0 18px">The video is sent to your TikTok inbox. Open the TikTok app, tap the notification, then edit and post it yourself.</p>
+      <button class="btn btn-p" id="draftBtn" disabled>Send to TikTok</button>
+    </div>
+  </section>
+
+  <section class="panel" id="progressPanel" hidden>
+    <h3>3. Progress</h3>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="log" id="log"></div>
+  </section>
+</div>
+</main>
+
+<footer><div class="wrap"><span>© 2026 Romansya Group. All rights reserved.</span><span><a href="/terms.html">Terms of Service</a> &nbsp;·&nbsp; <a href="/privacy.html">Privacy Policy</a></span></div></footer>
+
+<script src="/app/config.js"></script>
+<script src="/app/api.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const PRIVACY_LABELS = {
+  PUBLIC_TO_EVERYONE: 'Everyone',
+  MUTUAL_FOLLOW_FRIENDS: 'Friends',
+  FOLLOWER_OF_CREATOR: 'Followers',
+  SELF_ONLY: 'Only me',
+};
+let creator = null, file = null, duration = 0, mode = 'direct', busy = false;
+
+async function init() {
+  if (!RCS.session) { $('loginPanel').hidden = false; return; }
+  $('appPanel').hidden = false;
+  try {
+    const me = await RCS.call('/api/me');
+    $('dispName').textContent = me.display_name || 'TikTok user';
+    if (me.avatar_url) $('avatar').src = me.avatar_url;
+  } catch (e) { return handleAuthError(e); }
+  loadCreator();
+}
+
+async function loadCreator() {
+  try {
+    creator = await RCS.call('/api/creator-info', { method: 'POST' });
+    $('creatorLine').textContent = 'Posting to: ' + (creator.creator_nickname || creator.creator_username) +
+      (creator.creator_username ? ' (@' + creator.creator_username + ')' : '');
+    const sel = $('privacy');
+    sel.length = 1;
+    (creator.privacy_level_options || []).forEach((v) => sel.add(new Option(PRIVACY_LABELS[v] || v, v)));
+    sel.selectedIndex = 0;
+    const off = [];
+    if (creator.comment_disabled) { $('allowComment').disabled = true; off.push('comments'); }
+    if (creator.duet_disabled) { $('allowDuet').disabled = true; off.push('duets'); }
+    if (creator.stitch_disabled) { $('allowStitch').disabled = true; off.push('stitches'); }
+    $('interactHint').textContent = off.length ? 'Turned off in your TikTok settings: ' + off.join(', ') + '.' : '';
+  } catch (e) {
+    if (e.status === 401) return handleAuthError(e);
+    $('creatorErr').textContent = 'This account cannot post right now: ' + e.message + '. Please try again later.';
+    creator = null;
+  }
+  refresh();
+}
+
+function handleAuthError(e) {
+  $('appPanel').hidden = true;
+  $('loginPanel').hidden = false;
+  $('loginErr').textContent = e.message;
+}
+
+function refresh() {
+  const commercial = $('commercial').checked;
+  const yb = $('yourBrand').checked, bc = $('brandedContent').checked;
+  $('commercialBox').hidden = !commercial;
+
+  // Branded content cannot be private.
+  const sel = $('privacy');
+  [...sel.options].forEach((o) => { if (o.value === 'SELF_ONLY') o.disabled = commercial && bc; });
+  if (commercial && bc && sel.value === 'SELF_ONLY') sel.selectedIndex = 0;
+
+  let hint = '';
+  if (commercial && !yb && !bc) hint = 'You need to indicate if your content promotes yourself, a third party, or both.';
+  else if (commercial && bc && yb) hint = 'Your video will be labeled as "Paid partnership".';
+  else if (commercial && bc) hint = 'Your video will be labeled as "Paid partnership". Branded content visibility cannot be set to private.';
+  else if (commercial && yb) hint = 'Your video will be labeled as "Promotional content".';
+  $('commercialHint').textContent = hint;
+
+  const music = '<a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noopener">Music Usage Confirmation</a>';
+  const bcp = '<a href="https://www.tiktok.com/legal/page/global/bc-policy/en" target="_blank" rel="noopener">Branded Content Policy</a>';
+  $('consent').innerHTML = 'By posting, you agree to TikTok\'s ' + (commercial && bc ? bcp + ' and ' : '') + music + '.';
+
+  const tooLong = creator && duration && creator.max_video_post_duration_sec && duration > creator.max_video_post_duration_sec;
+  $('postBtn').disabled = busy || !file || !creator || !sel.value || tooLong || (commercial && !yb && !bc);
+  $('draftBtn').disabled = busy || !file;
+}
+
+$('file').onchange = () => {
+  file = $('file').files[0] || null;
+  duration = 0;
+  const v = $('preview');
+  if (!file) { v.hidden = true; $('fileInfo').textContent = ''; return refresh(); }
+  v.src = URL.createObjectURL(file);
+  v.hidden = false;
+  v.onloadedmetadata = () => {
+    duration = v.duration;
+    let info = file.name + ' · ' + (file.size / 1048576).toFixed(1) + ' MB · ' + Math.round(duration) + 's';
+    if (creator && creator.max_video_post_duration_sec && duration > creator.max_video_post_duration_sec) {
+      info += ' — too long, this account can post videos up to ' + creator.max_video_post_duration_sec + 's.';
+    }
+    $('fileInfo').textContent = info;
+    refresh();
+  };
+  refresh();
+};
+
+['privacy', 'commercial', 'yourBrand', 'brandedContent', 'allowComment', 'allowDuet', 'allowStitch']
+  .forEach((id) => $(id).addEventListener('change', refresh));
+
+$('tabDirect').onclick = () => setMode('direct');
+$('tabDraft').onclick = () => setMode('draft');
+function setMode(m) {
+  mode = m;
+  $('tabDirect').classList.toggle('on', m === 'direct');
+  $('tabDraft').classList.toggle('on', m === 'draft');
+  $('directBox').hidden = m !== 'direct';
+  $('draftBox').hidden = m !== 'draft';
+}
+
+$('loginBtn').onclick = () => RCS.login().catch((e) => ($('loginErr').textContent = e.message));
+$('logoutBtn').onclick = () => { RCS.logout(); location.reload(); };
+
+function log(msg) { $('log').textContent += msg + '\n'; }
+function progress(p) { $('bar').style.width = Math.round(p * 100) + '%'; }
+
+async function uploadChunks(init) {
+  const { upload_url, chunk_size, total_chunk_count, video_size } = init;
+  for (let i = 0; i < total_chunk_count; i++) {
+    const start = i * chunk_size;
+    const end = i === total_chunk_count - 1 ? video_size : start + chunk_size;
+    log('Uploading part ' + (i + 1) + ' of ' + total_chunk_count + '…');
+    await RCS.call('/api/upload', {
+      method: 'PUT',
+      raw: true,
+      body: file.slice(start, end),
+      headers: {
+        'Content-Type': file.type || 'video/mp4',
+        'Content-Range': 'bytes ' + start + '-' + (end - 1) + '/' + video_size,
+        'X-Upload-Url': upload_url,
+      },
+    });
+    progress(0.1 + 0.7 * ((i + 1) / total_chunk_count));
+  }
+}
+
+async function pollStatus(publish_id) {
+  const labels = {
+    PROCESSING_UPLOAD: 'TikTok is processing the upload…',
+    PROCESSING_DOWNLOAD: 'TikTok is processing the video…',
+    SEND_TO_USER_INBOX: 'Sent! Open TikTok and check your inbox notification to finish the post.',
+    PUBLISH_COMPLETE: 'Published to TikTok. It may take a few minutes to appear on your profile.',
+    FAILED: 'Failed',
+  };
+  let last = '';
+  for (let i = 0; i < 60; i++) {
+    const s = await RCS.call('/api/status', { method: 'POST', body: { publish_id } });
+    if (s.status !== last) { log(labels[s.status] || s.status); last = s.status; }
+    if (s.status === 'FAILED') { log('Reason: ' + (s.fail_reason || 'unknown')); return; }
+    if (s.status === 'PUBLISH_COMPLETE' || s.status === 'SEND_TO_USER_INBOX') { progress(1); return; }
+    await new Promise((r) => setTimeout(r, 4000));
+  }
+  log('Still processing. You can check the result in the TikTok app.');
+}
+
+async function run(kind) {
+  busy = true; refresh();
+  $('progressPanel').hidden = false; $('log').textContent = ''; progress(0.05);
+  try {
+    let init;
+    if (kind === 'direct') {
+      const commercial = $('commercial').checked;
+      init = await RCS.call('/api/publish/direct', {
+        method: 'POST',
+        body: {
+          video_size: file.size,
+          post_info: {
+            title: $('title').value,
+            privacy_level: $('privacy').value,
+            disable_comment: !$('allowComment').checked,
+            disable_duet: !$('allowDuet').checked,
+            disable_stitch: !$('allowStitch').checked,
+            video_cover_timestamp_ms: 1000,
+            brand_content_toggle: commercial && $('brandedContent').checked,
+            brand_organic_toggle: commercial && $('yourBrand').checked,
+          },
+        },
+      });
+    } else {
+      init = await RCS.call('/api/publish/draft', { method: 'POST', body: { video_size: file.size } });
+    }
+    log('Upload started (publish id ' + init.publish_id + ').');
+    await uploadChunks(init);
+    log('Upload finished.');
+    await pollStatus(init.publish_id);
+  } catch (e) {
+    log('Error: ' + e.message + (e.detail ? ' ' + JSON.stringify(e.detail) : ''));
+    if (e.status === 401) handleAuthError(e);
+  }
+  busy = false; refresh();
+}
+$('postBtn').onclick = () => run('direct');
+$('draftBtn').onclick = () => run('draft');
+
+refresh();
+init();
+</script>
+</body></html>
